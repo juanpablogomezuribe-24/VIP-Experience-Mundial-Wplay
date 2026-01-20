@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wplay VIP - Cotización Mundial 2026</title>
+    <!-- Tailwind CSS para Estilos -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- React y Babel -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap');
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background-color: #080c14; 
+            margin: 0;
+            overflow-x: hidden;
+        }
+        
+        .custom-range {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 4px;
+            background: #1e293b;
+            border-radius: 5px;
+            outline: none;
+        }
+        
+        .custom-range::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            background: #f59e0b;
+            cursor: pointer;
+            border-radius: 50%;
+            border: 2px solid #080c14;
+            box-shadow: 0 0 10px rgba(245, 158, 11, 0.4);
+        }
+
+        .custom-range::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            background: #f59e0b;
+            cursor: pointer;
+            border-radius: 50%;
+            border: 2px solid #080c14;
+        }
+
+        .glass-card {
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(51, 65, 85, 0.5);
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useMemo, useEffect } = React;
+
+        const Icon = ({ name, size = 18, className = "" }) => {
+            useEffect(() => {
+                if (window.lucide) {
+                    window.lucide.createIcons();
+                }
+            }, [name]);
+            return <i data-lucide={name} style={{width: size, height: size}} className={`inline-block ${className}`}></i>;
+        };
+
+        const App = () => {
+            const [numUsers, setNumUsers] = useState(8);
+            const [scenario, setScenario] = useState('cdmx');
+            const [activeDay, setActiveDay] = useState(1);
+
+            const scenariosData = {
+                cdmx: {
+                    name: "Ciudad de México",
+                    hotel: "Hotel Royal Pedregal PF",
+                    stadium: "Estadio Azteca",
+                    summary: {
+                        nights: 4,
+                        outbound: "15 de Junio - 2:15 PM",
+                        return: "19 de Junio - 2:00 PM",
+                        match: "Colombia vs Uzbekistán",
+                        category: "Categoría 2"
+                    },
+                    days: [
+                        {
+                            id: 1, title: "Día 1: Viaje y Desembarco", subtitle: "Llegada VIP a la capital",
+                            activities: [
+                                { name: "Vuelo Ida BOG-CDMX", cost: 3530000 * 8, type: "plane", detail: "Avianca | Equipaje de mano" },
+                                { name: "Transporte Privado Aeropuerto", cost: 435000, type: "car", detail: "Van ejecutiva Aeropuerto-Hotel" },
+                                { name: "Hospedaje Total (4 Noches)", cost: 52830000, type: "hotel", detail: "Habitaciones individuales" },
+                                { name: "Transporte Restaurante (Ida/Vuelta)", cost: 367000, type: "car", detail: "Traslado cena primer día" },
+                                { name: "Cena Restaurante Rocasal", cost: 2400000, type: "utensils", detail: "Gastronomía exclusiva" },
+                                { name: "Fondo de Imprevistos", cost: 1000000, type: "info", detail: "Caja menor día 1" }
+                            ]
+                        },
+                        {
+                            id: 2, title: "Día 2: Cultura y Gastronomía", subtitle: "Tour Paseo de la Reforma",
+                            activities: [
+                                { name: "Desayuno Buffet Hotel", cost: 640000, type: "utensils", detail: "Servicio premium en el hotel" },
+                                { name: "Transporte a Paseo de la Reforma", cost: 438000, type: "car", detail: "Van privada para el grupo" },
+                                { name: "Almuerzo Restaurante El Bajío", cost: 3200000, type: "utensils", detail: "Paseo de la Reforma (Calificación 4.4)" },
+                                { name: "Transporte de regreso al Hotel", cost: 438000, type: "car", detail: "Van privada de vuelta" },
+                                { name: "Cena Zona Pedregal (Rest. Niza)", cost: 1300000, type: "utensils", detail: "Cena de cercanía al hotel" },
+                                { name: "Fondo de Imprevistos", cost: 1000000, type: "info", detail: "Caja menor día 2" }
+                            ]
+                        },
+                        {
+                            id: 3, title: "Día 3: Match Day", subtitle: "Colombia vs Uzbekistán",
+                            note: "El partido es a las 10 PM. Se recomienda estancia en hotel previa al traslado por seguridad y confort del grupo VIP.",
+                            activities: [
+                                { name: "Desayuno Buffet Hotel", cost: 640000, type: "utensils", detail: "Energía para el día de partido" },
+                                { name: "Snacks y Bebidas VIP (Hotel)", cost: 1500000, type: "utensils", detail: "Previa cómoda dentro del hotel" },
+                                { name: "Almuerzo Hotel", cost: 1940000, type: "utensils", detail: "Menú ejecutivo especial" },
+                                { name: "Uber Black al Estadio Azteca", cost: 330000, type: "car", detail: "Traslado premium al estadio" },
+                                { name: "Boletas FIFA Categoría 2", cost: 27840000, type: "ticket", detail: "Reventa oficial Estadio Azteca" },
+                                { name: "Snacks y Bebidas en Estadio", cost: 3000000, type: "utensils", detail: "Consumo durante el evento" },
+                                { name: "Comida y Bebidas Post-Partido", cost: 3300000, type: "utensils", detail: "Afueras del estadio" },
+                                { name: "Transporte de regreso al Hotel", cost: 440000, type: "car", detail: "Traslado nocturno seguro" },
+                                { name: "Fondo de Imprevistos", cost: 1000000, type: "info", detail: "Caja menor día 3" }
+                            ]
+                        },
+                        {
+                            id: 4, title: "Día 4: Regreso", subtitle: "Cierre de experiencia",
+                            activities: [
+                                { name: "Desayuno Buffet Final", cost: 640000, type: "utensils", detail: "Último servicio en hotel" },
+                                { name: "Transporte Aeropuerto", cost: 560000, type: "car", detail: "Van grupo completo" },
+                                { name: "Vuelo Vuelta CDMX-BOG", cost: 27300000, type: "plane", detail: "Avianca | Salida 2:00 PM | Llegada 7:00 PM" },
+                                { name: "Fondo de Imprevistos", cost: 1000000, type: "info", detail: "Cierre de presupuesto" }
+                            ]
+                        }
+                    ]
+                },
+                gdl: {
+                    name: "Guadalajara",
+                    hotel: "Hotel Guadalajara Plaza Expo",
+                    stadium: "Estadio Akron",
+                    summary: {
+                        nights: 4,
+                        outbound: "21 de Junio - 5:00 AM",
+                        return: "25 de Junio - 3:45 PM",
+                        match: "Colombia vs Rival GDL",
+                        category: "Categoría 2"
+                    },
+                    days: [
+                        {
+                            id: 1, title: "Día 1: Viaje y Jalisco", subtitle: "Llegada VIP a Guadalajara",
+                            activities: [
+                                { name: "Vuelo Ida BOG-GDL (Copa)", cost: 21440000, type: "plane", detail: "5:00 AM | Escala PTY | Con equipaje" },
+                                { name: "Transporte Aeropuerto - Hotel", cost: 980000, type: "car", detail: "Van privada exclusiva" },
+                                { name: "Hospedaje Total (4 Noches)", cost: 48970000, type: "hotel", detail: "8 habitaciones separadas" },
+                                { name: "Almuerzo en el Hotel", cost: 2800000, type: "utensils", detail: "Llegada y descanso" },
+                                { name: "Transporte a Restaurante", cost: 180000, type: "car", detail: "Traslado cena" },
+                                { name: "Cena Rest. Barbarella", cost: 3000000, type: "utensils", detail: "Avenida México | Comidas + Bebidas" },
+                                { name: "Transporte Regreso Hotel", cost: 240000, type: "car", detail: "Traslado nocturno" },
+                                { name: "Fondo de Imprevistos", cost: 1000000, type: "info", detail: "Caja menor día 1" }
+                            ]
+                        },
+                        {
+                            id: 2, title: "Día 2: Relajación y Shopping", subtitle: "Visita Midtown Jalisco",
+                            activities: [
+                                { name: "Desayuno Incluido", cost: 0, type: "utensils", detail: "Cortesía del hotel" },
+                                { name: "Transporte a Midtown Jalisco", cost: 228000, type: "car", detail: "Van privada ida/vuelta" },
+                                { name: "Almuerzo Midtown Jalisco", cost: 2700000, type: "utensils", detail: "Zona gastronómica premium" },
+                                { name: "Transporte Regreso Hotel", cost: 335000, type: "car", detail: "Servicio privado" },
+                                { name: "Cena en el Hotel", cost: 1860000, type: "utensils", detail: "Cena relax previa al partido" },
+                                { name: "Fondo de Imprevistos", cost: 1000000, type: "info", detail: "Caja menor día 2" }
+                            ]
+                        },
+                        {
+                            id: 3, title: "Día 3: Match Day GDL", subtitle: "Evento en Estadio Akron",
+                            activities: [
+                                { name: "Desayuno Buffet", cost: 0, type: "utensils", detail: "Incluido en hotel" },
+                                { name: "Almuerzo Flor de Calabaza", cost: 1600000, type: "utensils", detail: "Comida Mexicana (Lado hotel)" },
+                                { name: "Coffee Break Starbucks", cost: 336000, type: "utensils", detail: "Break media tarde" },
+                                { name: "Uber Black al Estadio Akron", cost: 350000, type: "car", detail: "Traslado premium" },
+                                { name: "Boletas FIFA Categoría 2", cost: 25022000, type: "ticket", detail: "Reventa oficial Estadio Akron" },
+                                { name: "Snacks y Bebidas en Estadio", cost: 3000000, type: "utensils", detail: "VIP Catering" },
+                                { name: "Cena Post-Partido Afueras", cost: 2500000, type: "utensils", detail: "Bebidas y snacks celebración" },
+                                { name: "Transporte Regreso Hotel", cost: 510000, type: "car", detail: "Traslado nocturno" },
+                                { name: "Fondo de Imprevistos", cost: 1000000, type: "info", detail: "Caja menor día 3" }
+                            ]
+                        },
+                        {
+                            id: 4, title: "Día 4: Regreso a Bogotá", subtitle: "Cierre de estancia",
+                            activities: [
+                                { name: "Desayuno Despedida", cost: 0, type: "utensils", detail: "Cortesía hotel" },
+                                { name: "Almuerzo Final Hotel", cost: 2200000, type: "utensils", detail: "Antes de salida" },
+                                { name: "Transporte Aeropuerto GDL", cost: 1100000, type: "car", detail: "Van grupo completo" },
+                                { name: "Vuelo Vuelta GDL-BOG", cost: 28408000, type: "plane", detail: "VivaAerobus | 3:45 PM | Parada en CDMX" },
+                                { name: "Fondo de Imprevistos", cost: 1000000, type: "info", detail: "Cierre de presupuesto" }
+                            ]
+                        }
+                    ]
+                }
+            };
+
+            const currentScenario = scenariosData[scenario];
+            const factor = numUsers / 8;
+
+            const calculateActCost = (act) => {
+                if (act.type === 'car') {
+                    // Si es transporte: mantiene igual hasta 8 personas, incrementa 15% si son más
+                    return numUsers > 8 ? act.cost * 1.15 : act.cost;
+                }
+                // Otros gastos se calculan proporcionalmente por persona
+                return act.cost * factor;
+            };
+
+            const calculateDayTotal = (day) => {
+                return day.activities.reduce((sum, act) => sum + calculateActCost(act), 0);
+            };
+
+            const grandTotal = useMemo(() => {
+                return currentScenario.days.reduce((sum, day) => sum + calculateDayTotal(day), 0);
+            }, [numUsers, scenario]);
+
+            const formatCurrency = (val) => new Intl.NumberFormat('es-CO', {
+                style: 'currency', currency: 'COP', maximumFractionDigits: 0
+            }).format(val);
+
+            return (
+                <div className="min-h-screen text-slate-100 p-4 md:p-8">
+                    {/* Header */}
+                    <div className="max-w-7xl mx-auto flex flex-col lg:flex-row justify-between items-start lg:items-center gap-8 mb-12">
+                        <div className="border-l-4 border-amber-500 pl-8">
+                            <h4 className="text-amber-500 font-black tracking-[0.4em] uppercase text-[10px] mb-2 leading-none">Wplay VIP Experience</h4>
+                            <h1 className="text-4xl md:text-5xl font-black italic tracking-tighter text-white uppercase leading-none">Cotizador 2026</h1>
+                        </div>
+
+                        <div className="flex flex-wrap gap-2 bg-slate-900/50 p-2 rounded-[2rem] border border-slate-800 backdrop-blur-xl">
+                            <button 
+                                onClick={() => {setScenario('cdmx'); setActiveDay(1)}} 
+                                className={`px-6 md:px-8 py-3 rounded-2xl text-[10px] md:text-xs font-black uppercase transition-all ${scenario === 'cdmx' ? 'bg-amber-500 text-slate-900 shadow-lg shadow-amber-500/20' : 'text-slate-400 hover:text-white hover:bg-slate-800'}`}
+                            >
+                                Escenario México
+                            </button>
+                            <button 
+                                onClick={() => {setScenario('gdl'); setActiveDay(1)}} 
+                                className={`px-6 md:px-8 py-3 rounded-2xl text-[10px] md:text-xs font-black uppercase transition-all ${scenario === 'gdl' ? 'bg-amber-500 text-slate-900 shadow-lg shadow-amber-500/20' : 'text-slate-400 hover:text-white hover:bg-slate-800'}`}
+                            >
+                                Escenario Guadalajara
+                            </button>
+                        </div>
+                    </div>
+
+                    <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8">
+                        {/* Sidebar */}
+                        <div className="lg:col-span-4 space-y-6">
+                            <div className="bg-slate-900 rounded-[2.5rem] p-8 border border-slate-800 shadow-2xl">
+                                <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-500 mb-6 flex items-center gap-2">
+                                    <Icon name="users" size={14} className="text-amber-500" /> Cantidad de Invitados
+                                </h3>
+                                <div className="flex items-center gap-6 mb-4">
+                                    <input 
+                                        type="range" 
+                                        min="1" 
+                                        max="24" 
+                                        value={numUsers} 
+                                        onChange={(e) => setNumUsers(parseInt(e.target.value))} 
+                                        className="custom-range" 
+                                    />
+                                    <span className="text-5xl font-black text-white italic leading-none">{numUsers}</span>
+                                </div>
+                                <div className="flex items-center gap-2 justify-center">
+                                    <Icon name="car" size={12} className={numUsers > 8 ? "text-amber-500" : "text-slate-600"} />
+                                    <p className="text-[9px] text-slate-500 uppercase font-bold tracking-widest">
+                                        Transporte: {numUsers > 8 ? "Incremento +15% aplicado" : "Tarifa base fija"}
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div className="bg-gradient-to-br from-amber-500 to-amber-600 rounded-[2.5rem] p-10 shadow-2xl">
+                                <p className="text-slate-900 font-black uppercase text-[11px] tracking-[0.2em] mb-2">Total Inversión</p>
+                                <h2 className="text-3xl md:text-4xl font-black text-slate-900 italic tracking-tighter mb-6 leading-none break-all">{formatCurrency(grandTotal)}</h2>
+                                <div className="bg-slate-950/15 p-4 rounded-2xl border border-black/5">
+                                    <div className="flex justify-between items-center text-[12px] font-black text-slate-900 uppercase">
+                                        <span className="opacity-70">Costo x Persona:</span>
+                                        <span>{formatCurrency(grandTotal / numUsers)}</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* PANEL DE RESUMEN EJECUTIVO (NUEVO) */}
+                            <div className="glass-card rounded-[2.5rem] p-8 space-y-6">
+                                <h3 className="text-amber-500 font-black uppercase text-[10px] tracking-widest flex items-center gap-2">
+                                    <Icon name="info" size={14} /> Resumen Ejecutivo
+                                </h3>
+                                
+                                <div className="space-y-4">
+                                    <div className="flex justify-between items-center py-2 border-b border-slate-800">
+                                        <span className="text-[10px] font-bold text-slate-500 uppercase">Estancia</span>
+                                        <span className="text-xs font-black text-white">{currentScenario.summary.nights} Noches</span>
+                                    </div>
+                                    <div className="space-y-1">
+                                        <span className="text-[10px] font-bold text-slate-500 uppercase block">Vuelo de Ida</span>
+                                        <span className="text-[11px] font-black text-slate-200">{currentScenario.summary.outbound}</span>
+                                    </div>
+                                    <div className="space-y-1">
+                                        <span className="text-[10px] font-bold text-slate-500 uppercase block">Vuelo de Regreso</span>
+                                        <span className="text-[11px] font-black text-slate-200">{currentScenario.summary.return}</span>
+                                    </div>
+                                    <div className="pt-2 bg-amber-500/5 p-4 rounded-2xl border border-amber-500/20">
+                                        <span className="text-[10px] font-black text-amber-500 uppercase block mb-1">Evento Principal</span>
+                                        <p className="text-[11px] font-black text-white italic">{currentScenario.summary.match}</p>
+                                        <span className="text-[10px] font-bold text-slate-400">Boleta: {currentScenario.summary.category}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Itinerary */}
+                        <div className="lg:col-span-8 space-y-6">
+                            <div className="grid grid-cols-4 bg-slate-900/80 p-2 rounded-[2rem] border border-slate-800 gap-2">
+                                {[1,2,3,4].map(dayId => (
+                                    <button 
+                                        key={dayId} 
+                                        onClick={() => setActiveDay(dayId)}
+                                        className={`py-4 rounded-2xl transition-all flex flex-col items-center gap-1 ${activeDay === dayId ? 'bg-slate-800 border border-amber-500/50 shadow-lg' : 'text-slate-500 hover:text-slate-300 hover:bg-slate-800/40'}`}
+                                    >
+                                        <span className={`text-[10px] font-black uppercase tracking-widest ${activeDay === dayId ? 'text-amber-500' : ''}`}>Día 0{dayId}</span>
+                                    </button>
+                                ))}
+                            </div>
+
+                            <div className="bg-slate-900 rounded-[3rem] border border-slate-800 shadow-2xl overflow-hidden min-h-[500px] flex flex-col">
+                                <div className="p-10 border-b border-slate-800 bg-gradient-to-r from-slate-800/30 to-transparent">
+                                    <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
+                                        <span className="text-amber-500 font-black text-[10px] uppercase tracking-[0.4em]">Detalle del Itinerario</span>
+                                        <div className="bg-slate-950 px-5 py-2 rounded-full border border-slate-700 shadow-inner">
+                                            <span className="text-[11px] font-black text-white italic">Presupuesto Día: {formatCurrency(calculateDayTotal(currentScenario.days[activeDay-1]))}</span>
+                                        </div>
+                                    </div>
+                                    <h2 className="text-3xl md:text-4xl font-black text-white italic uppercase tracking-tighter leading-none mb-2">{currentScenario.days[activeDay-1].title}</h2>
+                                    <p className="text-slate-400 text-sm italic opacity-70">{currentScenario.days[activeDay-1].subtitle}</p>
+                                </div>
+
+                                <div className="p-8 space-y-4 flex-grow overflow-y-auto">
+                                    {currentScenario.days[activeDay-1].activities.map((act, idx) => (
+                                        <div key={idx} className="flex flex-col md:flex-row justify-between items-start md:items-center p-5 rounded-[1.5rem] bg-slate-950/40 border border-slate-800/50 hover:border-amber-500/30 hover:bg-slate-800/20 transition-all group">
+                                            <div className="flex items-center gap-5 w-full md:w-auto mb-4 md:mb-0">
+                                                <div className="h-12 w-12 rounded-xl bg-slate-900 flex items-center justify-center border border-slate-800 group-hover:scale-110 transition-transform">
+                                                    <Icon name={act.type === 'coffee' ? 'coffee' : act.type} size={20} className="text-amber-500" />
+                                                </div>
+                                                <div className="flex-1">
+                                                    <h4 className="text-sm font-black text-slate-100 uppercase tracking-tight">{act.name}</h4>
+                                                    <p className="text-[10px] text-slate-500 font-bold uppercase tracking-wider">{act.detail}</p>
+                                                </div>
+                                            </div>
+                                            <div className="text-right w-full md:w-auto pt-4 md:pt-0 border-t md:border-0 border-slate-800/50">
+                                                <p className="text-lg md:text-xl font-black text-amber-500 italic leading-none">{formatCurrency(calculateActCost(act))}</p>
+                                                <p className="text-[8px] text-slate-600 font-bold uppercase mt-1">
+                                                    {act.type === 'car' ? (numUsers > 8 ? "Tarifa Van + 15%" : "Tarifa Van Fija") : `Calculado para ${numUsers} pax`}
+                                                </p>
+                                            </div>
+                                        </div>
+                                    ))}
+
+                                    {currentScenario.days[activeDay-1].note && (
+                                        <div className="mt-8 bg-red-500/5 border border-red-500/20 p-6 rounded-[2rem] flex gap-5 items-start">
+                                            <div className="bg-red-500/20 p-2 rounded-lg">
+                                                <Icon name="alert-circle" size={18} className="text-red-500 shrink-0" />
+                                            </div>
+                                            <p className="text-xs text-red-200/70 italic leading-relaxed">
+                                                <span className="font-black text-red-500 uppercase block mb-1 tracking-widest text-[10px]">Logística VIP:</span>
+                                                {currentScenario.days[activeDay-1].note}
+                                            </p>
+                                        </div>
+                                    )}
+                                </div>
+                                
+                                <div className="p-6 bg-slate-950/50 border-t border-slate-800 flex justify-center">
+                                    <p className="text-[9px] font-bold text-slate-600 uppercase tracking-[0.3em]">Wplay.co Premium Services &copy; 2026</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
